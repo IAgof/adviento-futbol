@@ -1,0 +1,733 @@
+<title>Adviento de Fútbol</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Concepto: el tablero de 24 puertas es un campo de fútbol a rayas; cada puerta es una casilla de tiza que se vuelve dorada al abrirla. La ficha del día se abre como un cartel con una escena de niños y niñas inventados. */
+:root{
+  --bg:#EEF4E8;
+  --fg:#13261B;
+  --muted:#46594D;
+  --card:#FFFFFF;
+  --line:#C9D8C8;
+  --pitch:#1F7A4A;
+  --pitch-d:#175F39;
+  --chalk:#F6FFF4;
+  --gold:#F2B705;
+  --red:#D63A2F;
+  --ink:#13261B;
+  --door-bg:#F6FFF4;
+  --door-fg:#175F39;
+  --lock-bg:rgba(7,36,21,.55);
+  --lock-fg:#E9F5EC;
+  --reto-bg:#FFF4CC;
+  --reto-line:#E3B400;
+  --font-display:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif;
+  --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1C14;
+    --fg:#EAF4EC;
+    --muted:#A9BEB0;
+    --card:#16301F;
+    --line:#2B4A37;
+    --pitch:#1D7447;
+    --pitch-d:#155636;
+    --reto-bg:#3A3210;
+    --reto-line:#C99E00;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1C14;
+  --fg:#EAF4EC;
+  --muted:#A9BEB0;
+  --card:#16301F;
+  --line:#2B4A37;
+  --pitch:#1D7447;
+  --pitch-d:#155636;
+  --reto-bg:#3A3210;
+  --reto-line:#C99E00;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55}
+*{box-sizing:border-box}
+.wrap{
+  max-width:880px;margin-inline:auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 40px;
+  display:flex;flex-direction:column;gap:20px;
+}
+header{display:flex;align-items:center;gap:16px}
+.logo{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;background:#BFE3F5;border:3px solid var(--chalk);box-shadow:0 0 0 2px var(--pitch-d)}
+.logo svg{width:100%;height:100%;display:block}
+.kicker{margin:0;font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pitch)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kicker{color:#7FD6A3}}
+:root[data-theme="dark"] .kicker{color:#7FD6A3}
+h1{margin:2px 0 4px;font-family:var(--font-display);font-weight:400;font-size:clamp(2rem,7vw,3rem);line-height:1.05;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:56ch}
+.panel{
+  background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:10px;min-width:0;
+}
+.status{margin:0;font-weight:800;font-size:1.05rem}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s ease}
+.counts{margin:0;font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.family{display:flex;align-items:flex-start;gap:10px;font-size:.92rem;color:var(--muted)}
+.family input{width:20px;height:20px;margin-top:2px;accent-color:var(--pitch);flex:none}
+.family label{cursor:pointer}
+.field{
+  border:3px solid var(--chalk);border-radius:18px;padding:12px;
+  background:repeating-linear-gradient(90deg,var(--pitch) 0 44px,var(--pitch-d) 44px 88px);
+  box-shadow:0 0 0 2px var(--pitch-d);
+}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (min-width:560px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}}
+.door{
+  position:relative;aspect-ratio:1;border-radius:14px;border:3px solid var(--chalk);
+  background:var(--door-bg);color:var(--door-fg);font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;
+  transition:transform .15s ease;
+}
+.door:hover{transform:translateY(-2px)}
+.door:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.door .num{font-family:var(--font-display);font-size:clamp(1.7rem,6.5vw,2.4rem);line-height:1}
+.door .sub{font-size:.68rem;font-weight:800;line-height:1.1;text-align:center;min-height:.8rem;display:flex;align-items:center;justify-content:center}
+.door .sub svg{width:16px;height:16px;display:block}
+.door.is-locked{background:var(--lock-bg);color:var(--lock-fg);border-style:dashed;cursor:not-allowed}
+.door.is-locked:hover{transform:none}
+.door.is-open{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.door.is-today:not(.is-open){box-shadow:0 0 0 4px var(--red);animation:pulse 1.6s ease-in-out infinite}
+.door.shake{animation:shake .35s ease}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--red)}50%{box-shadow:0 0 0 7px rgba(214,58,47,.35)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{margin:0;min-height:1.5em;color:var(--muted);font-weight:700;font-size:.95rem}
+footer{color:var(--muted);font-size:.85rem;max-width:70ch}
+footer p{margin:0 0 6px}
+dialog{
+  padding:0;border:0;border-radius:20px;background:var(--card);color:var(--fg);
+  width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;
+  font-family:var(--font-body);
+}
+dialog::backdrop{background:rgba(6,18,12,.65)}
+.art{line-height:0}
+.art svg{display:block;width:100%;height:auto}
+.art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--line)}
+.close{
+  position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);
+  background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2;
+}
+.close:focus-visible,.btn:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.close svg{width:20px;height:20px}
+.pie{margin:0;padding:10px 18px;background:var(--ink);color:#F6FFF4;font-size:.9rem;font-weight:700;font-style:italic}
+.dlg-body{padding:16px 18px 6px;display:flex;flex-direction:column;gap:14px}
+.dlg-body h2{margin:0;font-family:var(--font-display);font-weight:400;font-size:clamp(1.5rem,5vw,2rem);line-height:1.1;text-wrap:balance}
+.blk h3{margin:0 0 2px;font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.blk p{margin:0}
+.reto{background:var(--reto-bg);border:2px dashed var(--reto-line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.reto h3{color:var(--fg)}
+.btn{
+  font:inherit;font-weight:800;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+  padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
+}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.reto-btn{align-self:flex-start}
+.reto-btn[aria-pressed="true"]{background:var(--pitch);border-color:var(--pitch-d);color:#fff}
+.dlg-nav{display:flex;justify-content:space-between;gap:10px;padding:10px 18px 18px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="logo" id="logo" aria-hidden="true"></div>
+    <div>
+      <p class="kicker">Del 1 al 24 de diciembre</p>
+      <h1>Adviento de Fútbol</h1>
+      <p class="lead">Cada día se abre una puerta con un dato curioso de La Liga, la Champions o la selección española, una escena divertida y un reto de fútbol para jugadores de 8 a 10 años.</p>
+    </div>
+  </header>
+
+  <section class="panel" aria-label="Estado del calendario">
+    <p class="status" id="status"></p>
+    <div class="bar" role="progressbar" aria-label="Retos cumplidos" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <p class="counts" id="counts"></p>
+    <div class="family">
+      <input type="checkbox" id="family">
+      <label for="family">Modo familia: abrir todas las puertas ahora, sin esperar a la fecha. Útil para que un adulto lo pruebe antes del 1 de diciembre.</label>
+    </div>
+  </section>
+
+  <section class="field" aria-label="Las 24 puertas">
+    <div class="grid" id="grid"></div>
+  </section>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <footer>
+    <p>Para adultos: los retos están pensados para hacerse en casa o en el jardín con un balón blando y sin objetos frágiles cerca. Acompañad siempre a los niños y las niñas en los retos de movimiento.</p>
+    <p>Los personajes de las ilustraciones son inventados y no representan a ninguna persona real. Las puertas guardan su estado en este navegador, así que en otro dispositivo el calendario empezará de cero.</p>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <button class="close" id="dlgClose" type="button" aria-label="Cerrar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <div class="art" id="dlgArt"></div>
+  <p class="pie" id="dlgPie"></p>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-nav">
+    <button class="btn" id="prevBtn" type="button">Día anterior</button>
+    <button class="btn" id="nextBtn" type="button">Día siguiente</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Contenido: 24 días ---------- */
+var DAYS=[
+{n:1,corto:'La Liga',titulo:'La Liga echa a andar',
+ dato:'La primera temporada de La Liga fue la de 1929, con solo 10 equipos. El primer campeón fue el FC Barcelona.',
+ info:'Hoy juegan 20 equipos en Primera División y cada uno se enfrenta a todos los demás dos veces, una en casa y otra fuera.',
+ reto:'Dibuja el escudo de tu equipo ideal y haz una mini liga de 10 equipos con papelitos. Apunta quién va primero.',
+ pie:'Casi cien años después, la ilusión sigue igual: ¡que ruede el balón!'},
+{n:2,corto:'Apodos',titulo:'Apodos con mucha gracia',
+ dato:'Al Atlético de Madrid lo llaman colchonero porque sus camisetas rojas y blancas recordaban a las telas de los colchones. Al Real Madrid lo llaman merengue, como el dulce blanco, y al Villarreal, Submarino Amarillo.',
+ info:'Los apodos nacen de los colores, de los barrios o de lo que decían los aficionados. Cada equipo tiene el suyo, y a veces varios.',
+ reto:'Inventa un apodo divertido para tu equipo o tu familia y dibuja su mascota. ¡Ponle también un grito de ánimo!',
+ pie:'Un colchón, un submarino y un merengue. El fútbol tiene mucha imaginación.'},
+{n:3,corto:'Premios',titulo:'Los premios de los goles y las paradas',
+ dato:'El Pichichi es el premio al máximo goleador de La Liga, y el Zamora, al portero que menos goles encaja por partido. Los dos llevan el nombre de jugadores históricos.',
+ info:'Pichichi jugaba en el Athletic Club hace más de cien años, y Ricardo Zamora fue un portero legendario. Leo Messi es quien más Pichichis ha ganado, con 8.',
+ reto:'Un adulto te lanza 10 tiros suaves y tú intentas pararlos. Luego tú chutas otros 10 y apuntas los goles. ¿Quién gana el Zamora de la casa?',
+ pie:'Uno chuta, la otra vuela. Por eso hay dos premios.'},
+{n:4,corto:'Bernabéu',titulo:'El campo que se esconde',
+ dato:'El estadio Santiago Bernabéu, en Madrid, tiene un techo que se abre y se cierra, y el césped se puede guardar bajo tierra.',
+ info:'Así se puede usar el estadio para conciertos y otros eventos sin estropear el césped. Se inauguró en 1947 y se ha renovado mucho en los últimos años.',
+ reto:'Haz tu propio estadio de cartón con un césped que se pueda enrollar: usa una cartulina verde y un tubo de papel.',
+ pie:'¿Dónde está el césped? ¡Se ha ido a dormir bajo tierra!'},
+{n:5,corto:'Nunca bajaron',titulo:'Los tres que nunca bajaron',
+ dato:'Real Madrid, FC Barcelona y Athletic Club son los tres equipos que han jugado en Primera División desde el principio de La Liga sin descender nunca.',
+ info:'Descender es bajar a Segunda División por quedar en los últimos puestos. Estos tres clubes llevan toda la historia de La Liga arriba.',
+ reto:'Reto de equilibrio: haz 10 toques seguidos sin que el balón baje del nivel de tu rodilla. ¡Que nadie descienda!',
+ pie:'Tres equipos, un podio y ninguna escalera hacia abajo.'},
+{n:6,corto:'Derbis',titulo:'Los derbis más calientes',
+ dato:'Un derbi es un partido entre dos equipos muy cercanos, como el derbi madrileño o el sevillano. El partido más famoso de España es El Clásico, Real Madrid contra FC Barcelona.',
+ info:'En los derbis las aficiones cantan más fuerte y todo se vive con muchas emociones, pero lo más importante sigue siendo jugar limpio y respetar al rival.',
+ reto:'Organiza un mini derbi familiar de 5 minutos: dos equipos, un balón blando y un grito de ánimo inventado por cada bando. Al final, daos la mano.',
+ pie:'Miradas de acero, balón en el centro y mucho respeto.'},
+{n:7,corto:'Orejona',titulo:'La Orejona',
+ dato:'La copa de la Champions League se llama la Orejona por sus enormes asas, que parecen orejas. Mide unos 74 centímetros y pesa unos 7 kilos y medio.',
+ info:'El campeón levanta el trofeo original en la final y se lleva una réplica a casa. Es el premio más deseado por los clubes de Europa.',
+ reto:'Haz tu propia Orejona con papel de aluminio y dos asas muy grandes. ¿Quién tiene las orejas más grandes de la familia?',
+ pie:'Esta copa tiene orejas, ojos y mucha vergüenza de ser tan famosa.'},
+{n:8,corto:'Himno',titulo:'El himno de la Champions',
+ dato:'La música de la Champions League la compuso Tony Britten, inspirándose en una obra del compositor Händel. Se oye justo antes de cada partido.',
+ info:'Los equipos salen al campo mientras suena el himno, acompañados por niños y niñas. ¡Es un momento mágico!',
+ reto:'Tararea el himno con tu familia o inventa el tuyo. Luego entrad al salón en fila, como si salierais al campo.',
+ pie:'Cuando suena el himno, hasta las estrellas se ponen firmes.'},
+{n:9,corto:'5 seguidas',titulo:'Cinco Copas de Europa seguidas',
+ dato:'El Real Madrid ganó las cinco primeras Copas de Europa seguidas, de 1956 a 1960. Ningún otro club ha ganado cinco seguidas.',
+ info:'Hoy se llama Champions League, pero antes se llamaba Copa de Europa. El Real Madrid es el club que más veces la ha ganado.',
+ reto:'Marca 5 goles seguidos a una portería de mochilas sin fallar ninguno. Si fallas, empieza otra vez. ¡Cinco como las cinco del Madrid!',
+ pie:'Cinco copas, cinco sonrisas y cero dudas.'},
+{n:10,corto:'Wembley',titulo:'El gol de Wembley',
+ dato:'En 1992, el FC Barcelona ganó su primera Copa de Europa en Wembley, en Londres. Ronald Koeman marcó de falta y ganó 1-0 a la Sampdoria.',
+ info:'En una falta, los defensas forman una barrera para tapar el tiro. Quien chuta intenta pasar el balón por encima o por un lado.',
+ reto:'Pon 3 almohadas o cojines como barrera y chuta 5 faltas con un balón blando intentando rodearlas. Cuenta los goles.',
+ pie:'La barrera se agacha, el balón vuela y la ilusión explota.'},
+{n:11,corto:'Minuto 93',titulo:'Dos goles en el descuento',
+ dato:'En la final de la Champions de 1999, jugada en el Camp Nou de Barcelona, el Manchester United perdía 1-0 contra el Bayern de Múnich. En los minutos de descuento marcó dos goles, uno de Sheringham y otro de Solskjær en el minuto 93, y ganó 2-1.',
+ info:'Fueron dos goles en apenas dos minutos, cuando el partido casi había terminado. Por eso se recuerda como una de las finales más increíbles de la historia: hasta que el árbitro pita el final, todo es posible.',
+ reto:'Juega un partidito de 5 minutos y, en el último segundo, ¡el equipo que va perdiendo tiene un penalti para empatar! Un adulto cuenta el tiempo.',
+ pie:'Cuando parecía perdido, un salto lo cambió todo.'},
+{n:12,corto:'Sevilla',titulo:'El rey de la Europa League',
+ dato:'El Sevilla FC es el equipo que más veces ha ganado la Europa League, el segundo gran torneo de clubes de Europa: 7 veces.',
+ info:'Antes se llamaba Copa de la UEFA, y el Sevilla la ha levantado tantas veces que sus aficionados la sienten como suya.',
+ reto:'Haz 7 pases seguidos contra una pared, uno por cada título del Sevilla. Si se te cae el balón, vuelve a empezar.',
+ pie:'Siete estrellas y una copa que ya sabe de memoria el camino a casa.'},
+{n:13,corto:'Euro 1964',titulo:'La primera Eurocopa de España',
+ dato:'España ganó su primera Eurocopa en 1964, jugando en casa, en el estadio Santiago Bernabéu. Ganó 2-1 a la Unión Soviética.',
+ info:'El gol de la victoria lo marcó Marcelino de cabeza, a pocos minutos del final. Fue el primer gran título de la selección.',
+ reto:'Dibuja un cromo antiguo de esa selección, en blanco y negro, con tu propio dibujo de un jugador de los años 60.',
+ pie:'Foto vieja, ilusión nueva. Y esas camisetas, ¡qué clásicas!'},
+{n:14,corto:'Euro 2008',titulo:'Euro 2008 y el tiki-taka',
+ dato:'En 2008, España ganó la Eurocopa 1-0 a Alemania con gol de Fernando Torres, y empezó una época dorada.',
+ info:'Aquella selección jugaba al tiki-taka: pases cortos y rápidos para que el rival nunca tuviera el balón.',
+ reto:'Jugad al tiki-taka entre tres: pases de un solo toque en triángulo durante 1 minuto. ¿Cuántos pases seguidos conseguís?',
+ pie:'El balón corre más que cualquier jugador. Solo hay que pasársela.'},
+{n:15,corto:'Mundial',titulo:'El Mundial de Sudáfrica',
+ dato:'En 2010, en Sudáfrica, España ganó su primer Mundial. Iniesta marcó el 1-0 contra Países Bajos en la prórroga, en el minuto 116.',
+ info:'El capitán y portero era Iker Casillas, y el equipo ganó con mucha calma y pases cortos.',
+ reto:'Prepara una celebración de gol con tu familia y ponle nombre. Luego haceos una foto de grupo con los brazos arriba.',
+ pie:'Cuando entra el gol, hasta el confeti se emociona.'},
+{n:16,corto:'Tres seguidos',titulo:'Tres títulos seguidos',
+ dato:'España ganó la Eurocopa 2008, el Mundial 2010 y la Eurocopa 2012. Fue la primera selección de la historia en ganar tres grandes torneos seguidos.',
+ info:'En la final de 2012 ganó 4-0 a Italia, la mayor victoria en una final de Eurocopa.',
+ reto:'Haz una vitrina con tres trofeos dibujados o hechos con cartón y ponles los años. ¡Cuida bien tu vitrina!',
+ pie:'Tres copas, tres años y una estantería que ya se queda pequeña.'},
+{n:17,corto:'Oro',titulo:'Oro olímpico',
+ dato:'España ganó el oro olímpico de fútbol en Barcelona 1992 y otra vez en París 2024, con un 5-3 a Francia en la final.',
+ info:'En los Juegos Olímpicos juegan sobre todo jugadores jóvenes de menos de 23 años.',
+ reto:'Haz una medalla de cartón con cinta y dásela a alguien de tu familia que haya hecho algo bonito hoy.',
+ pie:'Oro, plata y bronce, pero la sonrisa más grande es la de todos.'},
+{n:18,corto:'Con 16 años',titulo:'Una Eurocopa con 16 años',
+ dato:'Lamine Yamal tenía 16 años en la Eurocopa 2024 y fue el jugador más joven en jugar ese torneo. Cumplió 17 el día antes de la final.',
+ info:'Empezó en las categorías inferiores del FC Barcelona siendo un niño. Todo gran jugador fue alguna vez un niño con un balón.',
+ reto:'Pregunta a un adulto cuándo empezó a jugar al fútbol y dibuja cómo imaginas que serás a los 17 años como jugador o jugadora.',
+ pie:'Se puede soñar muy alto y soplar velas muy grandes.'},
+{n:19,corto:'Euro 2024',titulo:'Siete victorias de siete',
+ dato:'En la Eurocopa 2024 España ganó los 7 partidos que jugó, algo que ningún equipo había conseguido antes. En la final venció 2-1 a Inglaterra, con goles de Nico Williams y Mikel Oyarzabal.',
+ info:'La final se jugó en Berlín y España fue campeona de Europa por cuarta vez, un récord.',
+ reto:'Organiza un mini torneo familiar de 7 partiditos de 1 minuto con un balón blando. ¿Puedes ganar los 7?',
+ pie:'Siete de siete. La copa pesa, pero esta alegría pesa más.'},
+{n:20,corto:'Campeonas',titulo:'Campeonas del mundo',
+ dato:'En 2023 la selección española femenina ganó su primer Mundial, en Australia y Nueva Zelanda. Ganó 1-0 a Inglaterra, con gol de Olga Carmona.',
+ info:'Aitana Bonmatí fue elegida mejor jugadora del Mundial y ganó el Balón de Oro femenino en 2023 y 2024. Alexia Putellas lo ganó en 2021 y 2022.',
+ reto:'Haz una ronda de pases con alguien de la familia: 20 pases seguidos sin que se caiga el balón. ¡Y celebradlo con un abrazo!',
+ pie:'Un abrazo, una copa y todo un país mirando.'},
+{n:21,corto:'Copa del Rey',titulo:'La Copa del Rey',
+ dato:'La Copa del Rey es el torneo más antiguo del fútbol español: empezó en 1903. En ella juegan equipos grandes y pequeños, de muchas categorías.',
+ info:'Es un torneo de eliminatorias: el que pierde se va a casa. A veces un equipo pequeño elimina a uno grande, ¡y eso encanta a los aficionados!',
+ reto:'Haz un cuadro de eliminatorias con 8 nombres (familia, amigos o jugadores) y organiza mini partidos. ¿Quién llega a la final?',
+ pie:'La pizarra está llena de sueños. Hoy puede haber sorpresas.'},
+{n:22,corto:'VAR',titulo:'Fuera de juego y VAR',
+ dato:'Un jugador está en fuera de juego si, cuando recibe el pase, está más cerca de la portería rival que el penúltimo defensor. El VAR llegó a La Liga en la temporada 2018-19.',
+ info:'El árbitro o árbitra asistente levanta la bandera para avisarlo. Con el VAR se pueden revisar las jugadas dudosas con repeticiones.',
+ reto:'Marca una línea en el suelo con una cuerda. El delantero no puede pasarla antes de que le den el pase. ¡Un adulto levanta la bandera si se pasa!',
+ pie:'La línea manda y la bandera no perdona.'},
+{n:23,corto:'Fair play',titulo:'Juego limpio',
+ dato:'Cuando un jugador se lesiona, a veces el equipo rival saca el balón fuera para que lo atiendan. Eso se llama juego limpio o fair play.',
+ info:'Ganar es bonito, pero respetar al rival, al árbitro y a los compañeros importa todavía más. Los mejores deportistas juegan con ganas y con respeto.',
+ reto:'En tu próximo partido, al empezar y al terminar, choca la mano con cada jugador y di buen partido. Inventa también una celebración de gol en equipo.',
+ pie:'Una mano para levantarte y un balón que espera. Eso es fútbol.'},
+{n:24,corto:'Final',titulo:'La gran final de Nochebuena',
+ dato:'Una temporada de La Liga tiene 38 jornadas, porque cada uno de los 20 equipos juega contra los otros 19 dos veces. ¡Es una carrera muy larga!',
+ info:'Hoy es Nochebuena. Has recorrido La Liga, la Champions y la selección. Muchas de esas historias empezaron con un niño o una niña con un balón.',
+ reto:'Haz tu diploma de campeón o campeona del adviento con tu nombre, la fecha y tu firma. Mañana, organiza un partido familiar y juega con tu mejor sonrisa.',
+ pie:'¡Feliz Navidad! Que Papá Noel te traiga muchos goles.'}
+];
+
+var YEAR=2026;
+var KEY='adviento-futbol-2026';
+
+/* ---------- Dibujo: personajes inventados con luces y volumen ---------- */
+var INK='#13261B',WH='#FFFFFF',RED='#D63A2F',YEL='#FFD23F',BLU='#2B6CB0',GOLD='#F2B705';
+var FONT="Lilita One, Arial Rounded MT Bold, sans-serif";
+var FONT2="Nunito, Arial, sans-serif";
+var UID=0;
+function uid(){UID+=1;return 'k'+UID;}
+function f(v){return Math.round(v*10)/10;}
+function mix(a,b){var o={},k;for(k in a){o[k]=a[k];}for(k in b){o[k]=b[k];}return o;}
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+  function c(v){return Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));}
+  return 'rgb('+c(r)+','+c(g)+','+c(b)+')';
+}
+function txt(x,y,size,fill,str,anchor){return '<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" font-family="'+FONT+'" font-size="'+size+'" fill="'+fill+'">'+str+'</text>';}
+function pent(cx,cy,s,col){var p=[],i,a;for(i=0;i<5;i++){a=-Math.PI/2+i*2*Math.PI/5;p.push(f(cx+s*Math.cos(a))+','+f(cy+s*Math.sin(a)));}return '<polygon points="'+p.join(' ')+'" fill="'+(col||'#20262B')+'" stroke-linejoin="round"/>';}
+function star(cx,cy,s,fill){var p=[],i,a,r;for(i=0;i<10;i++){a=-Math.PI/2+i*Math.PI/5;r=(i%2)?s*0.45:s;p.push(f(cx+r*Math.cos(a))+','+f(cy+r*Math.sin(a)));}return '<polygon points="'+p.join(' ')+'" fill="'+(fill||GOLD)+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';}
+
+/* balón con volumen */
+function ball2(x,y,r,rot,sh){
+  var id=uid(),s='',i,a;
+  if(sh){s+='<ellipse cx="'+x+'" cy="'+f(y+r*0.95)+'" rx="'+f(r*0.95)+'" ry="'+f(r*0.24)+'" fill="#000" opacity=".25" filter="url(#blr)"/>';}
+  s+='<defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#E9EEF0"/><stop offset="1" stop-color="#AEB8BE"/></radialGradient></defs>';
+  s+='<g transform="translate('+x+' '+y+') rotate('+(rot||0)+')"><circle r="'+r+'" fill="url(#'+id+')" stroke="#2A2F33" stroke-width="'+f(Math.max(1,r*0.07))+'"/>'+pent(0,0,r*0.34);
+  for(i=0;i<5;i++){a=-Math.PI/2+i*2*Math.PI/5;s+='<line x1="'+f(r*0.34*Math.cos(a))+'" y1="'+f(r*0.34*Math.sin(a))+'" x2="'+f(r*0.66*Math.cos(a))+'" y2="'+f(r*0.66*Math.sin(a))+'" stroke="#2A2F33" stroke-width="'+f(Math.max(.8,r*0.05))+'"/>'+pent(r*0.8*Math.cos(a+Math.PI/5),r*0.8*Math.sin(a+Math.PI/5),r*0.17);}
+  return s+'</g><ellipse cx="'+f(x-r*0.35)+'" cy="'+f(y-r*0.42)+'" rx="'+f(r*0.26)+'" ry="'+f(r*0.14)+'" fill="#fff" opacity=".65" transform="rotate(-30 '+f(x-r*0.35)+' '+f(y-r*0.42)+')"/>';
+}
+
+/* niño o niña inventado: pies en (x,y), cabeza grande, ojos con brillo, luces suaves */
+function kid(o){
+  var s=o.s||1,sx=o.flip?-s:s,d=o.drop||0,sk=o.skin,hc=o.hc,jc=o.jersey,tr=o.trim||'#FFFFFF',sh=o.shorts,so=o.socks||jc,mood=o.mood||'happy',al=o.al||32,R=Math.PI/180;
+  var id=uid(),la=o.la==null?-12:o.la,ra=o.ra==null?12:o.ra,ll=o.ll==null?-4:o.ll,rl=o.rl==null?4:o.rl;
+  var g='<g transform="translate('+f(o.x)+' '+f(o.y)+') scale('+f(sx)+' '+f(s)+')">',hl='',hr='';
+  g+='<defs>'+
+    '<radialGradient id="'+id+'s" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="'+shade(sk,.28)+'"/><stop offset=".6" stop-color="'+sk+'"/><stop offset="1" stop-color="'+shade(sk,-.2)+'"/></radialGradient>'+
+    '<linearGradient id="'+id+'j" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+shade(jc,.28)+'"/><stop offset=".5" stop-color="'+jc+'"/><stop offset="1" stop-color="'+shade(jc,-.22)+'"/></linearGradient>'+
+    '<linearGradient id="'+id+'p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+shade(sh,.2)+'"/><stop offset="1" stop-color="'+shade(sh,-.22)+'"/></linearGradient>'+
+    '<radialGradient id="'+id+'h" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="'+shade(hc,.4)+'"/><stop offset=".55" stop-color="'+hc+'"/><stop offset="1" stop-color="'+shade(hc,-.25)+'"/></radialGradient>'+
+    '<radialGradient id="'+id+'e" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="'+shade(o.eye||'#6B4226',.3)+'"/><stop offset="1" stop-color="'+(o.eye||'#4A2C17')+'"/></radialGradient>'+
+    '</defs>';
+  if(o.sh!==false){g+='<ellipse cx="0" cy="2" rx="30" ry="6" fill="#000" opacity=".22" filter="url(#blr)"/>';}
+  g+='<g'+(o.rot?' transform="rotate('+o.rot+' 0 -30)"':'')+'>';
+  function leg(hx,a){
+    var L=28,hy=-28+d,sn=Math.sin(a*R),cs=Math.cos(a*R),ex=hx+L*sn,ey=hy+L*cs,kx=hx+L*0.42*sn,ky=hy+L*0.42*cs;
+    return '<line x1="'+hx+'" y1="'+hy+'" x2="'+f(kx)+'" y2="'+f(ky)+'" stroke="'+sk+'" stroke-width="9" stroke-linecap="round"/>'+
+      '<line x1="'+f(kx)+'" y1="'+f(ky)+'" x2="'+f(ex)+'" y2="'+f(ey)+'" stroke="'+so+'" stroke-width="9.5" stroke-linecap="round"/>'+
+      '<line x1="'+f(kx)+'" y1="'+f(ky)+'" x2="'+f(ex)+'" y2="'+f(ey)+'" stroke="'+shade(so,-.4)+'" stroke-width=".8" stroke-opacity=".5"/>'+
+      '<ellipse cx="'+f(ex+sn*3)+'" cy="'+f(ey+1)+'" rx="8.5" ry="5" fill="#1E2428" transform="rotate('+(a>0?a-90:a+90)+' '+f(ex+sn*3)+' '+f(ey+1)+')"/>'+
+      '<ellipse cx="'+f(ex+sn*3-1.5)+'" cy="'+f(ey-1)+'" rx="3.5" ry="1.6" fill="#fff" opacity=".25"/>';
+  }
+  g+=leg(-8,ll)+leg(8,rl);
+  g+='<g transform="translate(0 '+d+')">';
+  /* pelo detrás */
+  var cap='<path d="M-27,-97 C-33,-138 33,-138 27,-97 C23,-111 15,-117 6,-116 C-4,-112 -18,-110 -27,-97Z" fill="url(#'+id+'h)"/>',hb='',hf=cap,i,a;
+  if(o.hair==='pony'){hb='<ellipse cx="31" cy="-108" rx="8" ry="16" fill="url(#'+id+'h)" transform="rotate(20 31 -108)"/>';hf=cap+'<circle cx="27" cy="-119" r="3.4" fill="'+RED+'"/>';}
+  if(o.hair==='long'){hb='<path d="M-27,-100 C-36,-80 -33,-58 -22,-52 L22,-52 C33,-58 36,-80 27,-100Z" fill="url(#'+id+'h)"/>';}
+  if(o.hair==='puffs'){hb='<circle cx="-26" cy="-120" r="13" fill="url(#'+id+'h)"/><circle cx="26" cy="-120" r="13" fill="url(#'+id+'h)"/>';}
+  if(o.hair==='afro'){hb='<circle cx="0" cy="-106" r="35" fill="url(#'+id+'h)"/>';}
+  if(o.hair==='bun'){hf=cap+'<circle cx="0" cy="-133" r="10" fill="url(#'+id+'h)"/>';}
+  if(o.hair==='curly'){for(i=0;i<9;i++){a=Math.PI*(1.06+0.88*i/8);hf+='<circle cx="'+f(27*Math.cos(a))+'" cy="'+f(-100+27*Math.sin(a))+'" r="9.5" fill="url(#'+id+'h)"/>';}}
+  g+=hb;
+  /* cuello y torso */
+  g+='<rect x="-5" y="-82" width="10" height="10" fill="'+shade(sk,-.12)+'"/>';
+  g+='<path d="M-18,-72 Q-20,-72 -20,-66 L-19,-42 Q-19,-38 -14,-38 L14,-38 Q19,-38 19,-42 L20,-66 Q20,-72 18,-72 Q8,-77 0,-77 Q-8,-77 -18,-72Z" fill="url(#'+id+'j)" stroke="'+shade(jc,-.45)+'" stroke-width="1.2"/>';
+  g+='<path d="M-8,-77 Q0,-68 8,-77" fill="none" stroke="'+tr+'" stroke-width="3" stroke-linecap="round"/><path d="M-14,-66 Q-15,-52 -13,-42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>';
+  g+='<path d="M-19,-40 H19 L20,-22 H2 L0,-27 L-2,-22 H-20Z" fill="url(#'+id+'p)" stroke="'+shade(sh,-.45)+'" stroke-width="1.2" stroke-linejoin="round"/><rect x="-19" y="-41" width="38" height="3" fill="'+tr+'" opacity=".85"/>';
+  /* brazos */
+  function arm(side,ang){
+    var sxp=side*17,syp=-69,sn=Math.sin(ang*R),cs=Math.cos(ang*R),ex=sxp+al*sn,ey=syp+al*cs,mx=sxp+al*0.4*sn,my=syp+al*0.4*cs;
+    return {svg:'<line x1="'+sxp+'" y1="'+syp+'" x2="'+f(ex)+'" y2="'+f(ey)+'" stroke="'+sk+'" stroke-width="8" stroke-linecap="round"/><line x1="'+sxp+'" y1="'+syp+'" x2="'+f(mx)+'" y2="'+f(my)+'" stroke="'+jc+'" stroke-width="10.5" stroke-linecap="round"/><line x1="'+f(mx)+'" y1="'+f(my)+'" x2="'+f(mx+(sxp>0?-1:1))+'" y2="'+f(my)+'" stroke="'+tr+'" stroke-width="2" stroke-opacity="0"/><circle cx="'+f(ex)+'" cy="'+f(ey)+'" r="5.3" fill="url(#'+id+'s)"/>',x:ex,y:ey};
+  }
+  var AL=arm(-1,la),AR=arm(1,ra);
+  g+=AL.svg+AR.svg;
+  /* cabeza */
+  g+='<ellipse cx="-25" cy="-98" rx="5" ry="6" fill="'+shade(sk,-.08)+'"/><ellipse cx="25" cy="-98" rx="5" ry="6" fill="'+shade(sk,-.08)+'"/>';
+  g+='<ellipse cx="0" cy="-100" rx="25" ry="24" fill="url(#'+id+'s)"/>';
+  var closed=(mood==='cheer'||mood==='blow'),ey=-100,look=o.look||0;
+  function eye(cx){
+    if(closed){return '<path d="M'+f(cx-6.5)+' '+(ey+2)+' Q'+cx+' '+(ey-7)+' '+f(cx+6.5)+' '+(ey+2)+'" fill="none" stroke="#2A1A12" stroke-width="2.6" stroke-linecap="round"/>';}
+    var rx=mood==='surprise'?8.4:7.4,ry=mood==='surprise'?10.4:9,px=f(cx+look);
+    return '<ellipse cx="'+cx+'" cy="'+ey+'" rx="'+rx+'" ry="'+ry+'" fill="#fff" stroke="'+shade(sk,-.35)+'" stroke-width=".8"/><circle cx="'+px+'" cy="'+(ey+1)+'" r="5.6" fill="url(#'+id+'e)"/><circle cx="'+px+'" cy="'+(ey+1)+'" r="2.8" fill="#0D0907"/><circle cx="'+f(px-2)+'" cy="'+(ey-2)+'" r="2" fill="#fff"/><circle cx="'+f(px+2)+'" cy="'+(ey+3)+'" r="1" fill="#fff" opacity=".9"/><path d="M'+f(cx-rx)+' '+(ey-1)+' Q'+cx+' '+f(ey-ry-2)+' '+f(cx+rx)+' '+(ey-1)+'" fill="none" stroke="#2A1A12" stroke-width="1.8" stroke-linecap="round"/>';
+  }
+  g+=eye(-9.5)+eye(9.5);
+  var bc=shade(hc,.12),brow;
+  if(mood==='determined'){brow='M-16,-114 L-4,-109 M16,-114 L4,-109';}
+  else if(mood==='surprise'){brow='M-15.5,-116 Q-9.5,-120 -3.5,-116.5 M15.5,-116 Q9.5,-120 3.5,-116.5';}
+  else if(mood==='worry'){brow='M-16,-109 L-4,-114 M16,-109 L4,-114';}
+  else{brow='M-15.5,-112 Q-9.5,-115.5 -3.5,-112.5 M15.5,-112 Q9.5,-115.5 3.5,-112.5';}
+  g+='<path d="'+brow+'" fill="none" stroke="'+bc+'" stroke-width="2.6" stroke-linecap="round"/>';
+  g+='<path d="M-2.4,-91 Q0,-88.5 2.4,-91" fill="none" stroke="'+shade(sk,-.32)+'" stroke-width="1.7" stroke-linecap="round"/>';
+  var cr=(mood==='blow')?8:5.2;
+  g+='<circle cx="-15.5" cy="-87" r="'+cr+'" fill="#FF7A7A" opacity="'+(mood==='blow'?.4:.26)+'"/><circle cx="15.5" cy="-87" r="'+cr+'" fill="#FF7A7A" opacity="'+(mood==='blow'?.4:.26)+'"/>';
+  var mouth;
+  if(mood==='cheer'){mouth='<path d="M-10,-86 Q0,-83 10,-86 Q9,-71 0,-71 Q-9,-71 -10,-86Z" fill="#6B1A26"/><path d="M-8.6,-85.3 Q0,-83.2 8.6,-85.3 L8,-81.5 Q0,-80 -8,-81.5Z" fill="#fff"/><ellipse cx="0" cy="-74.4" rx="5" ry="2.6" fill="#E8707E"/>';}
+  else if(mood==='surprise'){mouth='<ellipse cx="0" cy="-78" rx="4.6" ry="6" fill="#6B1A26"/><ellipse cx="0" cy="-75.5" rx="2.6" ry="2" fill="#E8707E"/>';}
+  else if(mood==='determined'){mouth='<path d="M-8,-82 Q0,-78.5 8,-82" fill="none" stroke="#6B1A26" stroke-width="2.6" stroke-linecap="round"/>';}
+  else if(mood==='worry'){mouth='<path d="M-6,-77 Q0,-81.5 6,-77" fill="none" stroke="#6B1A26" stroke-width="2.6" stroke-linecap="round"/>';}
+  else if(mood==='blow'){mouth='<circle cx="0" cy="-79" r="3.6" fill="#6B1A26"/>';}
+  else{mouth='<path d="M-9,-85 Q0,-82.5 9,-85 Q8,-75 0,-75 Q-8,-75 -9,-85Z" fill="#6B1A26"/><path d="M-7.4,-84.4 Q0,-82.6 7.4,-84.4 L7,-81.2 Q0,-79.8 -7,-81.2Z" fill="#fff"/><ellipse cx="0" cy="-76.4" rx="4.2" ry="2.2" fill="#E8707E"/>';}
+  g+=mouth;
+  g+='<ellipse cx="-10" cy="-114" rx="9" ry="3.6" fill="#fff" opacity=".2" transform="rotate(-20 -10 -114)"/>';
+  g+=hf;
+  if(o.acc){g+=o.acc;}
+  if(o.holdL){g+=o.holdL(f(AL.x),f(AL.y));}
+  if(o.holdR){g+=o.holdR(f(AR.x),f(AR.y));}
+  return g+'</g></g></g>';
+}
+
+var SK={l:'#F7D3B6',t:'#E5B088',b:'#B9805C',d:'#7C4D36'};
+var PRE=[
+  {skin:SK.t,hair:'short',hc:'#241712',jersey:'#D63A2F',trim:'#FFD23F',shorts:'#1E3A8A',socks:'#D63A2F'},
+  {skin:SK.l,hair:'pony',hc:'#6B3E22',jersey:'#FFFFFF',trim:'#2B6CB0',shorts:'#2B6CB0',socks:'#FFFFFF'},
+  {skin:SK.b,hair:'curly',hc:'#17110E',jersey:'#FFD23F',trim:'#1F7A4A',shorts:'#1F7A4A',socks:'#FFD23F'},
+  {skin:SK.d,hair:'puffs',hc:'#17110E',jersey:'#2B6CB0',trim:'#FFFFFF',shorts:'#FFFFFF',socks:'#2B6CB0'},
+  {skin:SK.t,hair:'long',hc:'#1D1512',jersey:'#2E9E5B',trim:'#FFFFFF',shorts:'#13261B',socks:'#2E9E5B'},
+  {skin:SK.l,hair:'short',hc:'#B4562B',jersey:'#E8742C',trim:'#FFFFFF',shorts:'#13261B',socks:'#E8742C'}
+];
+function K(i,o){return kid(mix(PRE[i%6],o||{}));}
+function santa(){return '<path d="M-24,-119 Q-8,-152 30,-142 Q36,-132 28,-118Z" fill="#D63A2F" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/><ellipse cx="2" cy="-118" rx="27" ry="6" fill="#fff" stroke="'+INK+'" stroke-width="2"/><circle cx="32" cy="-140" r="6.5" fill="#fff" stroke="'+INK+'" stroke-width="2"/>';}
+function medalAcc(col){return '<path d="M-10,-76 L0,-52 L10,-76" fill="none" stroke="'+RED+'" stroke-width="5" stroke-linejoin="round"/><circle cx="0" cy="-48" r="9" fill="'+col+'" stroke="'+INK+'" stroke-width="2.5"/><circle cx="0" cy="-48" r="4.5" fill="none" stroke="'+shade(col,-.3)+'" stroke-width="1.5"/>';}
+
+/* decorado */
+function skyG(a,b){var id=uid();return '<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient></defs><rect width="300" height="180" fill="url(#'+id+')"/>';}
+function bokeh(col){var P=[[30,30,16],[90,16,10],[160,40,18],[240,22,12],[272,60,20],[210,72,9],[60,70,12]],s='<g filter="url(#blr)" opacity=".5">',i;for(i=0;i<P.length;i++){s+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+P[i][2]+'" fill="'+(col||'#fff')+'" opacity=".55"/>';}return s+'</g>';}
+function lawn(h){
+  var id=uid(),s='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52C07E"/><stop offset="1" stop-color="#1D7A47"/></linearGradient></defs><rect y="'+h+'" width="300" height="'+(180-h)+'" fill="url(#'+id+')"/>',i,x;
+  for(i=-3;i<8;i+=2){x=i*50;s+='<polygon points="'+f(150+(x-150)*0.5)+','+h+' '+f(150+(x+50-150)*0.5)+','+h+' '+f(150+(x+50-150)*1.6)+',180 '+f(150+(x-150)*1.6)+',180" fill="#fff" opacity=".07"/>';}
+  return s+'<line x1="0" x2="300" y1="'+h+'" y2="'+h+'" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>';
+}
+function stands(y0,y1){
+  var id=uid(),cols=[RED,YEL,WH,BLU,'#F28AB2','#FFB347'],s='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A"/><stop offset="1" stop-color="#2E4470"/></linearGradient></defs><rect y="'+y0+'" width="300" height="'+(y1-y0)+'" fill="url(#'+id+')"/><g filter="url(#blr2)">',r,c,k=0,n=Math.floor((y1-y0)/9);
+  for(r=0;r<n;r++){for(c=0;c<34;c++){s+='<circle cx="'+(c*9+(r%2)*4)+'" cy="'+(y0+5+r*9)+'" r="3.2" fill="'+cols[(c*3+r*5+k)%6]+'" opacity=".85"/>';k++;}}
+  return s+'</g>';
+}
+function conf(n){var C=[RED,YEL,BLU,WH,'#F28AB2','#3DD6A3'],s='',i,x,y;for(i=0;i<n;i++){x=(i*67+13)%300;y=(i*41+7)%120;s+='<rect x="'+x+'" y="'+y+'" width="5" height="9" rx="1.5" fill="'+C[i%6]+'" transform="rotate('+((i*47)%180)+' '+x+' '+y+')" opacity=".9"/>';}return s;}
+function snow(){var P=[[20,20],[60,50],[100,18],[140,60],[180,28],[220,56],[260,22],[280,70],[40,88],[120,96],[200,90],[250,110],[30,120],[160,110]],s='',i;for(i=0;i<P.length;i++){s+='<circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+(i%3===0?3:2)+'" fill="#fff" opacity=".85"/>';}return s;}
+function ribbon(cx,cy,w,t,col,size){col=col||RED;var x=cx-w/2;return '<path d="M'+f(x-12)+' '+(cy-10)+' h14 v24 h-14 l6 -12z" fill="'+shade(col,-.3)+'" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><path d="M'+f(x+w+12)+' '+(cy-10)+' h-14 v24 h14 l-6 -12z" fill="'+shade(col,-.3)+'" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="'+f(x)+'" y="'+(cy-14)+'" width="'+w+'" height="28" rx="6" fill="'+col+'" stroke="'+INK+'" stroke-width="2.5"/>'+txt(cx,cy+(size?size*0.35:6),size||16,WH,t);}
+function chip(x,y,t){var w=t.length*5.4+14;return '<rect x="'+f(x-w/2)+'" y="'+(y-10)+'" width="'+f(w)+'" height="17" rx="8.5" fill="#fff" stroke="'+INK+'" stroke-width="1.8"/><text x="'+x+'" y="'+(y+2.6)+'" text-anchor="middle" font-family="'+FONT2+'" font-weight="800" font-size="9.5" fill="'+INK+'">'+t+'</text>';}
+function bunting(){var s='<path d="M0 6 Q75 26 150 8 Q225 26 300 6" fill="none" stroke="'+INK+'" stroke-width="2"/>',i,x,y;for(i=0;i<9;i++){x=18+i*33;y=8+10*Math.sin((i+0.5)/9*Math.PI);s+='<polygon points="'+f(x-9)+','+f(y)+' '+f(x+9)+','+f(y)+' '+x+','+f(y+16)+'" fill="'+(i%2?YEL:RED)+'" stroke="'+INK+'" stroke-width="1.5" stroke-linejoin="round"/>';}return s;}
+function note(x,y,c){return '<g transform="translate('+x+' '+y+')"><ellipse cx="0" cy="10" rx="6" ry="4.6" fill="'+(c||YEL)+'" stroke="'+INK+'" stroke-width="2" transform="rotate(-20 0 10)"/><path d="M5 8 V-12 Q12 -8 13 0" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/></g>';}
+function goal(x,y,w,h){var s='',i;for(i=1;i<8;i++){s+='<line x1="'+f(x+w*i/8)+'" y1="'+y+'" x2="'+f(x+w*i/8)+'" y2="'+(y+h)+'" stroke="#fff" stroke-width="1.4" opacity=".5"/>';}for(i=1;i<4;i++){s+='<line x1="'+x+'" y1="'+f(y+h*i/4)+'" x2="'+(x+w)+'" y2="'+f(y+h*i/4)+'" stroke="#fff" stroke-width="1.4" opacity=".5"/>';}return s+'<path d="M'+x+' '+(y+h)+' V'+y+' H'+(x+w)+' V'+(y+h)+'" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>';}
+function gl(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="8.5" fill="'+YEL+'" stroke="'+INK+'" stroke-width="2.5"/><rect x="'+f(x-5)+'" y="'+f(y+6)+'" width="10" height="5" rx="2" fill="'+RED+'" stroke="'+INK+'" stroke-width="1.5"/>';}
+function trophy2(x,y,sc,o){
+  o=o||{};var id=uid(),c1=o.c1||'#FFE27A',c2=o.c2||'#D9A100',hd=o.hd||'#E8B800',hw=o.ears?44:36,hh=o.ears?-46:-44;
+  var h1='M-24,-40 Q'+(-hw)+','+hh+' '+(-hw+4)+',-14 Q'+(-hw+10)+',2 -20,0',h2='M24,-40 Q'+hw+','+hh+' '+(hw-4)+',-14 Q'+(hw-10)+',2 20,0';
+  var s='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+c2+'"/><stop offset=".35" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><g transform="translate('+x+' '+y+') scale('+sc+')">';
+  s+='<path d="'+h1+'" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/><path d="'+h2+'" fill="none" stroke="'+INK+'" stroke-width="10" stroke-linecap="round"/><path d="'+h1+'" fill="none" stroke="'+hd+'" stroke-width="5.5" stroke-linecap="round"/><path d="'+h2+'" fill="none" stroke="'+hd+'" stroke-width="5.5" stroke-linecap="round"/>';
+  s+='<path d="M-6,8 L-9,26 H9 L6,8Z" fill="url(#'+id+')" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><rect x="-20" y="26" width="40" height="10" rx="3" fill="'+(o.base||'#2E7D5B')+'" stroke="'+INK+'" stroke-width="3"/>';
+  s+='<path d="M-26,-46 H26 V-22 Q26,4 0,8 Q-26,4 -26,-22Z" fill="url(#'+id+')" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="-46" rx="26" ry="5" fill="'+c1+'" stroke="'+INK+'" stroke-width="3"/><path d="M-17,-38 Q-19,-22 -11,-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>';
+  if(o.face){s+='<circle cx="-9" cy="-28" r="5.6" fill="#fff" stroke="'+INK+'" stroke-width="1.5"/><circle cx="9" cy="-28" r="5.6" fill="#fff" stroke="'+INK+'" stroke-width="1.5"/><circle cx="-8" cy="-27" r="2.6" fill="'+INK+'"/><circle cx="10" cy="-27" r="2.6" fill="'+INK+'"/><path d="M-8,-17 Q0,-9 8,-17" fill="none" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/><circle cx="-16" cy="-19" r="3.6" fill="#FF7A7A" opacity=".5"/><circle cx="16" cy="-19" r="3.6" fill="#FF7A7A" opacity=".5"/>';}
+  return s+'</g>';
+}
+function mattress(x,y){var s='<g transform="translate('+x+' '+y+')"><rect x="-20" y="-11" width="40" height="22" rx="6" fill="#fff" stroke="'+INK+'" stroke-width="2"/>',i;for(i=0;i<5;i++){s+='<rect x="'+(-17+i*7.5)+'" y="-9" width="4" height="18" rx="2" fill="'+RED+'"/>';}return s+'<rect x="-16" y="-17" width="16" height="8" rx="4" fill="#fff" stroke="'+INK+'" stroke-width="2"/></g>';}
+function subm(x,y){return '<g transform="translate('+x+' '+y+')"><rect x="-3" y="-19" width="4" height="10" fill="'+INK+'"/><rect x="-3" y="-20" width="9" height="4" rx="1.5" fill="'+INK+'"/><ellipse cx="0" cy="0" rx="21" ry="11" fill="'+YEL+'" stroke="'+INK+'" stroke-width="2.4"/><circle cx="-9" cy="0" r="3.4" fill="#BFE3F5" stroke="'+INK+'" stroke-width="1.6"/><circle cx="0" cy="0" r="3.4" fill="#BFE3F5" stroke="'+INK+'" stroke-width="1.6"/><circle cx="9" cy="0" r="3.4" fill="#BFE3F5" stroke="'+INK+'" stroke-width="1.6"/><path d="M21,0 l8,-6 v12z" fill="'+RED+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/></g>';}
+function meren(x,y){return '<g transform="translate('+x+' '+y+')"><ellipse cx="0" cy="7" rx="15" ry="6.5" fill="#FFF6E5" stroke="#B9A57B" stroke-width="2"/><ellipse cx="0" cy="0" rx="11" ry="5.5" fill="#FFF6E5" stroke="#B9A57B" stroke-width="2"/><ellipse cx="0" cy="-6" rx="7" ry="4.5" fill="#FFF6E5" stroke="#B9A57B" stroke-width="2"/><path d="M-2,-10 Q0,-17 3,-11" fill="#FFF6E5" stroke="#B9A57B" stroke-width="2" stroke-linecap="round"/><ellipse cx="-5" cy="-1" rx="3" ry="1.4" fill="#fff" opacity=".8"/></g>';}
+function blk(x,y,w,h,col){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(col||'#fff')+'" stroke="'+INK+'" stroke-width="2.5"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="6" fill="#fff" opacity=".6"/>';}
+function arrow(x1,y1,x2,y2){var a=Math.atan2(y2-y1,x2-x1),h=7;return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#fff" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M'+f(x2-h*Math.cos(a-0.5))+' '+f(y2-h*Math.sin(a-0.5))+' L'+x2+' '+y2+' L'+f(x2-h*Math.cos(a+0.5))+' '+f(y2-h*Math.sin(a+0.5))+'" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';}
+
+/* ---------- Escenas ---------- */
+var GY=154;
+var SCN={};
+SCN[1]=function(){return skyG('#FFE7B0','#FFC98A')+bokeh()+lawn(118)+bunting()+ribbon(150,38,176,'LA LIGA · 1929')+K(0,{x:98,y:GY,s:.72,la:-150,ra:150,mood:'cheer'})+K(1,{x:202,y:GY,s:.72,la:-150,ra:150,mood:'cheer'})+ball2(150,GY-9,12,10,true);};
+SCN[2]=function(){
+  var s=skyG('#CFE9FF','#F2FAFF')+bokeh()+lawn(116);
+  s+=K(0,{x:62,y:GY-4,s:.82,ra:128,holdR:function(x,y){return mattress(x+2,y-14);}});
+  s+=K(2,{x:150,y:GY-4,s:.82,la:-128,holdL:function(x,y){return subm(x-2,y-14);}});
+  s+=K(1,{x:238,y:GY-4,s:.82,ra:128,holdR:function(x,y){return meren(x+2,y-14);}});
+  return s+chip(62,172,'colchonero')+chip(150,172,'Submarino')+chip(238,172,'merengue');};
+SCN[3]=function(){
+  var s=skyG('#BFE3F5','#E9F7FF')+bokeh()+lawn(112)+goal(168,64,122,62);
+  s+=K(3,{x:236,y:GY-8,s:.75,rot:-58,la:-125,ra:125,mood:'surprise',holdL:gl,holdR:gl});
+  s+=K(0,{x:62,y:GY,s:.92,rl:72,ll:-8,la:-58,ra:48,mood:'determined'});
+  s+=ball2(100,GY-20,10,30,false)+'<path d="M112 128 Q158 76 198 96" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>';
+  return s+chip(62,24,'Pichichi')+chip(236,24,'Zamora');};
+SCN[4]=function(){
+  var s=skyG('#101B3A','#243A6C')+stands(14,96)+'<rect width="300" height="14" fill="#C9D3DA"/>'+lawn(96);
+  s+='<rect x="205" y="96" width="95" height="84" fill="#0C1626"/><rect x="200" y="96" width="7" height="84" fill="#07101C"/><path d="M222 128 l12 10 l-12 10 M244 128 l12 10 l-12 10" stroke="'+YEL+'" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  s+=K(5,{x:90,y:GY+8,s:.72,mood:'surprise',ra:96,la:-14});
+  return s+ribbon(150,36,214,'¡EL CÉSPED SE ESCONDE!',RED,14);};
+SCN[5]=function(){
+  var s=skyG('#FFE8B3','#FFF7DD')+bokeh()+lawn(124),i,xs=[75,150,225];
+  for(i=0;i<3;i++){s+=blk(xs[i]-34,128,68,34);s+=txt(xs[i],152,18,INK,'1ª');}
+  s+=K(1,{x:75,y:130,s:.62,la:-150,ra:60,mood:'cheer'})+K(0,{x:150,y:130,s:.62,la:-60,ra:60,mood:'cheer'})+K(3,{x:225,y:130,s:.62,la:-60,ra:150,mood:'cheer'});
+  return s+ribbon(150,30,200,'SIEMPRE EN PRIMERA',RED,15);};
+SCN[6]=function(){
+  var s=skyG('#16224A','#2C3F78')+stands(10,92)+lawn(98);
+  s+=K(0,{x:100,y:GY,s:.78,mood:'determined',rl:38,la:-40,ra:35});
+  s+=K(3,{x:200,y:GY,s:.78,flip:true,mood:'determined',rl:38,la:-40,ra:35});
+  s+=ball2(150,GY-9,11,0,true);
+  s+='<polygon points="150,58 138,84 148,84 142,106 162,78 151,78 160,58" fill="'+YEL+'" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
+  return s+ribbon(150,26,110,'DERBI');};
+SCN[7]=function(){
+  var s=skyG('#1B1F4A','#3A3F8C')+snow()+lawn(124);
+  s+=trophy2(205,106,1.4,{ears:true,face:true});
+  s+=K(0,{x:84,y:GY,s:.95,mood:'surprise',ra:100,la:-14});
+  return s+chip(262,34,'¡las orejas!')+'<path d="M266 46 Q270 56 268 76" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M262 70 L268 78 L274 70" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';};
+SCN[8]=function(){
+  var s=skyG('#0F1B3D','#23358A')+bokeh(YEL)+snow()+lawn(122);
+  s+=K(1,{x:112,y:GY,s:.9,ra:60,la:-12,mood:'cheer'})+K(2,{x:188,y:GY,s:.9,la:-60,ra:12,mood:'cheer'})+ball2(150,GY-9,11,0,true);
+  return s+note(52,60)+note(250,50,'#fff')+note(150,24)+note(86,34,'#fff')+note(214,36);};
+SCN[9]=function(){
+  var s=skyG('#FFF0B8','#FFFBE6')+bokeh()+lawn(120)+conf(24),i,xs=[45,97,150,203,255];
+  for(i=0;i<5;i++){s+=K(i,{x:xs[i],y:GY-2,s:.62,jersey:'#FFFFFF',trim:'#2B6CB0',socks:'#FFFFFF',shorts:'#FFFFFF',la:-172,ra:172,al:52,mood:'cheer',acc:trophy2(0,-148,.8)});}
+  return s+ribbon(150,18,230,'5 SEGUIDAS · 1956-1960',RED,14);};
+SCN[10]=function(){
+  var s=skyG('#FFD7A8','#FFB07A')+bokeh()+lawn(112)+goal(206,76,84,48),i,xs=[134,152,170];
+  for(i=0;i<3;i++){s+=K(i+1,{x:xs[i],y:GY-4,s:.56,la:12,ra:-12,mood:'worry'});}
+  s+=K(0,{x:56,y:GY,s:.95,rl:72,ll:-8,la:-58,ra:48,mood:'determined'});
+  s+=ball2(98,GY-20,9,20,false)+'<path d="M108 128 Q150 40 222 92" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/>'+ball2(228,92,7,0,false);
+  return s;};
+SCN[11]=function(){
+  var s=skyG('#0F1B3D','#23358A')+stands(10,100)+lawn(104)+goal(176,60,112,64);
+  s+='<ellipse cx="130" cy="152" rx="28" ry="6" fill="#000" opacity=".25" filter="url(#blr)"/>';
+  s+=K(3,{x:248,y:GY-8,s:.58,rot:-62,la:-125,ra:125,mood:'surprise',holdL:gl,holdR:gl});
+  s+=K(0,{x:130,y:134,s:.92,sh:false,ll:-28,rl:28,la:-145,ra:145,mood:'determined'});
+  s+=ball2(160,32,9,0,false)+'<rect x="12" y="14" width="64" height="30" rx="6" fill="'+INK+'" stroke="#9DB3A5" stroke-width="2"/>'+txt(44,37,20,YEL,'93:00');
+  return s;};
+SCN[12]=function(){
+  var s=skyG('#FFD9D4','#FFF0E6')+bokeh()+lawn(120)+conf(22),i;
+  for(i=0;i<7;i++){s+=star(30+40*i,16,10);}
+  s+=K(1,{x:150,y:162,s:.75,jersey:'#FFFFFF',trim:'#D63A2F',shorts:'#D63A2F',socks:'#FFFFFF',la:-172,ra:172,al:52,mood:'cheer',acc:trophy2(0,-148,.8)});
+  return s;};
+SCN[13]=function(){
+  var id=uid(),s=skyG('#E9D5A8','#C9AB78')+'<rect y="132" width="300" height="48" fill="#B79A68"/>';
+  s+=K(0,{x:100,y:154,s:.88,la:-172,ra:172,al:52,mood:'cheer',acc:trophy2(0,-148,.8)})+K(2,{x:200,y:154,s:.88,la:-20,ra:20,mood:'cheer'});
+  s+='<rect width="300" height="180" fill="#8A5A2B" opacity=".2"/><defs><radialGradient id="'+id+'" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#3A2A14" stop-opacity="0"/><stop offset="1" stop-color="#3A2A14" stop-opacity=".55"/></radialGradient></defs><rect width="300" height="180" fill="url(#'+id+')"/><rect x="4" y="4" width="292" height="172" rx="4" fill="none" stroke="#6B4A2A" stroke-width="6"/>';
+  return s+ribbon(150,22,170,'MADRID 1964','#8A5A2B',15);};
+SCN[14]=function(){
+  var s=skyG('#CFE9FF','#F2FAFF')+bokeh()+lawn(112);
+  s+=K(2,{x:150,y:132,s:.66,mood:'determined'});
+  s+=K(0,{x:62,y:GY,s:.88,rl:30,mood:'determined'})+K(1,{x:238,y:GY,s:.88,flip:true,rl:30,mood:'determined'});
+  s+=arrow(92,112,126,96)+arrow(174,96,208,112)+arrow(206,162,112,162)+ball2(118,GY-8,10,0,true);
+  return s+ribbon(150,22,160,'TIKI-TAKA');};
+SCN[15]=function(){
+  var s=skyG('#0F1B3D','#23358A')+stands(10,98)+lawn(102)+conf(46)+trophy2(222,112,1.3,{});
+  s+=K(0,{x:100,y:GY,s:.95,la:-150,ra:150,mood:'cheer'})+star(100,20,10,YEL);
+  return s+'<rect x="14" y="14" width="76" height="34" rx="6" fill="'+INK+'" stroke="#9DB3A5" stroke-width="2"/>'+txt(52,41,24,YEL,'1 - 0');};
+SCN[16]=function(){
+  var s=skyG('#FFE9C7','#FFF6E6')+'<rect y="160" width="300" height="20" fill="#E5C99A"/>',i,xs=[120,185,250],ys=['2008','2010','2012'];
+  s+='<rect x="76" y="116" width="218" height="9" rx="2" fill="#8A5A2B" stroke="'+INK+'" stroke-width="2.5"/>';
+  for(i=0;i<3;i++){s+=trophy2(xs[i],f(116-36*0.85),0.85,{})+txt(xs[i],142,16,INK,ys[i]);}
+  s+=K(3,{x:42,y:168,s:.72,mood:'surprise',ra:80,la:-14,look:2});
+  return s+conf(10);};
+SCN[17]=function(){
+  var s=skyG('#C9E7FF','#F4FBFF')+bokeh()+conf(22)+lawn(150);
+  s+=blk(115,104,70,56)+blk(45,122,70,38)+blk(185,130,70,30)+txt(150,142,26,INK,'1')+txt(80,150,20,INK,'2')+txt(220,154,18,INK,'3');
+  s+=K(1,{x:80,y:122,s:.7,la:-60,ra:60,mood:'cheer',acc:medalAcc('#C9D3DA')});
+  s+=K(0,{x:150,y:104,s:.8,la:-150,ra:150,mood:'cheer',acc:medalAcc('#F2B705')});
+  s+=K(2,{x:220,y:130,s:.64,la:-60,ra:60,mood:'cheer',acc:medalAcc('#B9733A')});
+  return s;};
+SCN[18]=function(){
+  var s=skyG('#FFE0EC','#FFF3F8')+bokeh('#F28AB2')+conf(18)+'<rect y="146" width="300" height="34" fill="#F3D4B6"/>';
+  s+='<ellipse cx="46" cy="46" rx="14" ry="17" fill="'+RED+'" stroke="'+INK+'" stroke-width="2.5"/><path d="M46 63 Q42 74 48 84" fill="none" stroke="'+INK+'" stroke-width="2"/><ellipse cx="262" cy="52" rx="14" ry="17" fill="'+YEL+'" stroke="'+INK+'" stroke-width="2.5"/><path d="M262 69 Q266 80 260 90" fill="none" stroke="'+INK+'" stroke-width="2"/><ellipse cx="236" cy="34" rx="13" ry="16" fill="'+BLU+'" stroke="'+INK+'" stroke-width="2.5"/><path d="M236 50 Q232 60 238 70" fill="none" stroke="'+INK+'" stroke-width="2"/>';
+  s+=K(0,{x:100,y:150,s:.9,la:-30,ra:30,mood:'blow'});
+  s+='<rect x="24" y="126" width="252" height="54" rx="4" fill="#fff" stroke="'+INK+'" stroke-width="2.5"/><rect x="24" y="126" width="252" height="8" fill="#F28AB2"/>';
+  s+='<ellipse cx="206" cy="124" rx="40" ry="9" fill="#2E9E5B" stroke="'+INK+'" stroke-width="2.5"/><rect x="166" y="96" width="80" height="28" fill="#F8E7C9" stroke="'+INK+'" stroke-width="2.5"/><ellipse cx="206" cy="96" rx="40" ry="9" fill="#2E9E5B" stroke="'+INK+'" stroke-width="2.5"/>'+txt(206,118,22,INK,'17');
+  s+=ball2(206,92,9,0,false)+'<rect x="184" y="78" width="4" height="16" fill="'+RED+'" stroke="'+INK+'" stroke-width="1.5"/><rect x="226" y="78" width="4" height="16" fill="'+BLU+'" stroke="'+INK+'" stroke-width="1.5"/><path d="M186 74 q-3 -6 0 -10 q3 4 0 10z M228 74 q-3 -6 0 -10 q3 4 0 10z" fill="'+YEL+'" stroke="'+INK+'" stroke-width="1.5"/>';
+  return s;};
+SCN[19]=function(){
+  var s=skyG('#0F1B3D','#23358A')+stands(30,100)+lawn(104)+conf(44)+trophy2(150,90,1.2,{c1:'#F4F7FA',c2:'#A9B6C0',hd:'#C9D3DA',base:'#13261B'});
+  s+=K(0,{x:60,y:GY,s:.82,ra:125,la:-10,mood:'cheer'})+K(2,{x:108,y:GY+2,s:.82,ra:110,la:-10,mood:'cheer'});
+  s+=K(1,{x:192,y:GY+2,s:.82,la:-110,ra:10,mood:'cheer'})+K(3,{x:240,y:GY,s:.82,la:-125,ra:10,mood:'cheer'});
+  return s+ribbon(150,18,120,'7 DE 7');};
+SCN[20]=function(){
+  var s=skyG('#E3D4FF','#F6F0FF')+bokeh()+lawn(118)+bunting()+conf(18);
+  s+=trophy2(150,GY-18,0.6,{});
+  s+=K(1,{x:118,y:GY,s:.9,la:-150,ra:75,mood:'cheer'})+K(3,{x:182,y:GY,s:.9,la:-75,ra:150,mood:'cheer'});
+  return s+ribbon(150,50,170,'CAMPEONAS');};
+SCN[21]=function(){
+  var s=skyG('#FDF0D5','#FFF8E8')+'<rect y="150" width="300" height="30" fill="#D9B98B"/><rect x="96" y="14" width="190" height="122" rx="6" fill="#fff" stroke="#8A97A0" stroke-width="5"/>',i,y;
+  var y0=[28,43,58,73,88,103,118,133];
+  s=s.replace('y="14" width="190" height="122"','y="14" width="190" height="124"');
+  for(i=0;i<8;i++){y=22+i*14;s+='<path d="M110 '+y+' H140" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/><circle cx="108" cy="'+y+'" r="3.5" fill="'+[RED,YEL,BLU,'#2E9E5B'][i%4]+'"/>';}
+  for(i=0;i<4;i++){y=29+i*28;s+='<path d="M140 '+(22+i*28)+' V'+(36+i*28)+' M140 '+y+' H172" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/>';}
+  for(i=0;i<2;i++){y=43+i*56;s+='<path d="M172 '+(29+i*56)+' V'+(57+i*56)+' M172 '+y+' H204" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/>';}
+  s+='<path d="M204 43 V99 M204 71 H236" stroke="'+INK+'" stroke-width="2.5" stroke-linecap="round"/>'+trophy2(256,66,0.55,{});
+  s+=K(3,{x:50,y:168,s:.9,ra:78,la:-12,mood:'happy',holdR:function(x,y){return '<line x1="'+x+'" y1="'+y+'" x2="'+f(x+12)+'" y2="'+f(y-3)+'" stroke="'+RED+'" stroke-width="5" stroke-linecap="round"/>';}});
+  return s;};
+SCN[22]=function(){
+  var s=skyG('#BFE3F5','#E9F7FF')+bokeh()+lawn(100);
+  s+='<path d="M172 96 V176" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/><rect x="262" y="90" width="2" height="90" fill="#fff" opacity=".0"/>';
+  s+=K(3,{x:160,y:140,s:.7,mood:'determined',la:-40,ra:40});
+  s+=K(0,{x:208,y:GY+4,s:.82,ll:-30,rl:34,la:-42,ra:44,mood:'determined'})+ball2(238,GY-2,8,0,true);
+  s+=K(4,{x:268,y:GY,s:.75,jersey:'#2A3036',trim:'#FFD23F',shorts:'#2A3036',socks:'#2A3036',ra:162,la:-12,mood:'determined',holdR:function(x,y){return '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+f(y-22)+'" stroke="'+INK+'" stroke-width="2.5"/><rect x="'+x+'" y="'+f(y-34)+'" width="22" height="14" rx="2" fill="'+YEL+'" stroke="'+INK+'" stroke-width="2"/>';}});
+  s+='<rect x="12" y="62" width="48" height="30" rx="5" fill="'+INK+'" stroke="#9DB3A5" stroke-width="2"/>'+txt(36,83,16,'#9DB3A5','VAR');
+  return s+ribbon(150,26,200,'FUERA DE JUEGO',RED,16);};
+SCN[23]=function(){
+  var s=skyG('#CFE9FF','#F2FAFF')+bokeh()+lawn(112)+'<rect x="232" y="112" width="3" height="68" fill="#fff" opacity=".8"/>';
+  s+=K(2,{x:104,y:GY+8,s:.85,drop:22,ll:84,rl:80,la:-16,ra:62,mood:'worry'});
+  s+=K(1,{x:182,y:GY,s:.9,la:-64,ra:14,mood:'happy'});
+  s+=ball2(262,GY-2,10,0,true)+'<g transform="translate(150 40) scale(.5)"><path d="M0 40 C-34 14 -36 -10 -14 -12 C-6 -12 0 -6 0 0 C0 -6 6 -12 14 -12 C36 -10 34 14 0 40Z" fill="'+RED+'" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/></g>';
+  return s;};
+SCN[24]=function(){
+  var s=skyG('#14274E','#2D4A87')+snow()+'<path d="M0 142 Q80 126 150 140 T300 134 V180 H0Z" fill="#fff"/>',i;
+  s+='<rect x="206" y="118" width="18" height="22" fill="#7A4A21" stroke="'+INK+'" stroke-width="2.5"/><polygon points="215,24 188,72 242,72" fill="#2E9E5B" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><polygon points="215,50 180,100 250,100" fill="#27904F" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/><polygon points="215,78 172,124 258,124" fill="#1F7A4A" stroke="'+INK+'" stroke-width="2.5" stroke-linejoin="round"/>'+star(215,22,11,YEL);
+  var O=[[205,62],[226,66],[196,92],[218,96],[238,100],[188,114],[212,114],[232,116]];
+  for(i=0;i<O.length;i++){s+=ball2(O[i][0],O[i][1],5.5,i*30,false);}
+  s+='<rect x="254" y="126" width="30" height="26" fill="'+RED+'" stroke="'+INK+'" stroke-width="2.5"/><rect x="266" y="126" width="6" height="26" fill="'+YEL+'" stroke="'+INK+'" stroke-width="1.5"/><rect x="170" y="134" width="24" height="20" fill="'+BLU+'" stroke="'+INK+'" stroke-width="2.5"/><rect x="179" y="134" width="6" height="20" fill="'+YEL+'" stroke="'+INK+'" stroke-width="1.5"/>';
+  s+=K(0,{x:66,y:GY,s:.74,la:-150,ra:60,mood:'cheer',acc:santa()})+K(3,{x:122,y:GY,s:.74,la:-60,ra:150,mood:'cheer',acc:santa()});
+  return s+ribbon(100,22,176,'¡FELIZ NAVIDAD!',RED,15);};
+
+var PHOTO_DAYS=24;
+var DEFS='<defs><filter id="blr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter><filter id="blr2" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.3"/></filter></defs>';
+function sceneSvg(n){return '<svg viewBox="0 0 300 180" role="img" aria-label="Ilustración del día '+n+': '+DAYS[n-1].pie.replace(/"/g,'')+'">'+DEFS+SCN[n]()+'</svg>';}
+
+/* ---------- Estado ---------- */
+var store={opened:[],done:[],family:false};
+try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){var st=JSON.parse(raw);if(st&&typeof st==='object'){
+    store.opened=Array.isArray(st.opened)?st.opened:[];
+    store.done=Array.isArray(st.done)?st.done:[];
+    store.family=!!st.family;
+  }}
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function has(arr,n){return arr.indexOf(n)!==-1;}
+
+var now=new Date();
+function isUnlocked(n){return store.family||now>=new Date(YEAR,11,n);}
+function isToday(n){return now.getFullYear()===YEAR&&now.getMonth()===11&&now.getDate()===n;}
+
+/* ---------- Elementos ---------- */
+var $=function(id){return document.getElementById(id);};
+var grid=$('grid'),msg=$('msg'),statusEl=$('status'),counts=$('counts'),barFill=$('barFill'),bar=$('bar'),fam=$('family');
+var dlg=$('dlg'),dlgArt=$('dlgArt'),dlgPie=$('dlgPie'),dlgBody=$('dlgBody'),prevBtn=$('prevBtn'),nextBtn=$('nextBtn');
+var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+$('logo').innerHTML='<svg viewBox="-40 -152 80 80">'+DEFS+K(3,{x:0,y:0,s:1,mood:'cheer',acc:santa(),sh:false})+'</svg>';
+
+/* ---------- Tablero ---------- */
+var tiles={};
+DAYS.forEach(function(d){
+  var b=document.createElement('button');
+  b.type='button';b.className='door';
+  b.innerHTML='<span class="num">'+d.n+'</span><span class="sub"></span>';
+  b.addEventListener('click',function(){onDoor(d.n,b);});
+  grid.appendChild(b);tiles[d.n]=b;
+});
+
+function refresh(){
+  var doneCount=store.done.length,openCount=store.opened.length;
+  DAYS.forEach(function(d){
+    var b=tiles[d.n],sub=b.querySelector('.sub'),un=isUnlocked(d.n),op=has(store.opened,d.n);
+    b.classList.toggle('is-locked',!un);
+    b.classList.toggle('is-open',un&&op);
+    b.classList.toggle('is-today',un&&isToday(d.n));
+    if(!un){sub.innerHTML=LOCK;b.setAttribute('aria-disabled','true');b.setAttribute('aria-label','Puerta '+d.n+', se abre el '+d.n+' de diciembre');}
+    else if(op){sub.textContent=d.corto;b.removeAttribute('aria-disabled');b.setAttribute('aria-label','Puerta '+d.n+', abierta: '+d.corto);}
+    else{sub.textContent='¡Abre!';b.removeAttribute('aria-disabled');b.setAttribute('aria-label','Abrir puerta '+d.n);}
+  });
+  var text;
+  if(store.family){text='Modo familia activado: todas las puertas están abiertas.';}
+  else if(now<new Date(YEAR,11,1)){
+    var left=Math.ceil((new Date(YEAR,11,1)-now)/86400000);
+    text='La primera puerta se abre el 1 de diciembre. Faltan '+left+(left===1?' día.':' días.');
+  }else if(now.getFullYear()===YEAR&&now.getMonth()===11&&now.getDate()<=24){
+    text='Hoy es '+now.getDate()+' de diciembre. ¡Abre la puerta '+now.getDate()+'!';
+  }else{text='¡Feliz Navidad! Las 24 puertas están abiertas.';}
+  statusEl.textContent=text;
+  counts.textContent='Puertas abiertas: '+openCount+' de 24. Retos cumplidos: '+doneCount+' de 24.'+(doneCount===24?' ¡Campeón o campeona del adviento!':'');
+  barFill.style.width=(doneCount/24*100)+'%';
+  bar.setAttribute('aria-valuenow',String(doneCount));
+  fam.checked=store.family;
+}
+
+function onDoor(n,btn){
+  if(!isUnlocked(n)){
+    msg.textContent='La puerta '+n+' se abre el '+n+' de diciembre. Un poco de paciencia, crack.';
+    btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');
+    return;
+  }
+  msg.textContent='';
+  openDay(n);
+}
+
+/* ---------- Ficha del día ---------- */
+function openDay(n){
+  if(!has(store.opened,n)){store.opened.push(n);save();}
+  refresh();
+  renderDay(n);
+  if(typeof dlg.showModal==='function'){if(!dlg.open){dlg.showModal();}}else{dlg.setAttribute('open','');}
+  dlg.scrollTop=0;
+}
+function renderDay(n){
+  var d=DAYS[n-1];
+  dlgArt.innerHTML=(n<=PHOTO_DAYS)?'<img src="img/dia-'+(n<10?'0':'')+n+'.jpg" width="1280" height="720" alt="Ilustración del día '+n+': '+d.pie.replace(/"/g,'')+'">':sceneSvg(n);
+  dlgPie.textContent=d.pie;
+  dlgBody.innerHTML=
+    '<div><p class="kicker">Día '+n+' · '+d.corto+'</p><h2 id="dlgTitle">'+d.titulo+'</h2></div>'+
+    '<section class="blk"><h3>Dato curioso</h3><p>'+d.dato+'</p></section>'+
+    '<section class="blk"><h3>Para saber más</h3><p>'+d.info+'</p></section>'+
+    '<section class="blk reto"><h3>Reto del día</h3><p>'+d.reto+'</p><button class="btn reto-btn" id="retoBtn" type="button"></button></section>';
+  var rb=$('retoBtn');
+  function paint(){var done=has(store.done,n);rb.setAttribute('aria-pressed',done?'true':'false');rb.innerHTML=done?CHECK+'Reto cumplido':'Marcar reto como cumplido';}
+  paint();
+  rb.addEventListener('click',function(){
+    var i=store.done.indexOf(n);
+    if(i===-1){store.done.push(n);}else{store.done.splice(i,1);}
+    save();paint();refresh();
+  });
+  prevBtn.disabled=!(n>1&&isUnlocked(n-1));
+  nextBtn.disabled=!(n<24&&isUnlocked(n+1));
+  prevBtn.onclick=function(){openDay(n-1);};
+  nextBtn.onclick=function(){openDay(n+1);};
+}
+$('dlgClose').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open');});
+dlg.addEventListener('click',function(e){if(e.target===dlg&&dlg.close){dlg.close();}});
+
+fam.addEventListener('change',function(){store.family=fam.checked;save();msg.textContent='';refresh();});
+
+refresh();
+})();
+</script>
