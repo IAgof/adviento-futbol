@@ -105,6 +105,13 @@ h1{margin:2px 0 4px;font-family:var(--font-display);font-weight:400;font-size:cl
 .door.shake{animation:shake .35s ease}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--red)}50%{box-shadow:0 0 0 7px rgba(214,58,47,.35)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.pdf{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;background:var(--gold);color:#13261B;border:3px solid #13261B;border-radius:16px;padding:16px}
+.pdf>div{flex:1 1 260px;min-width:0}
+.pdf-t{margin:0;font-family:var(--font-display);font-size:1.4rem;line-height:1.15;text-wrap:balance}
+.pdf-s{margin:4px 0 0;font-weight:700}
+.pdf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border-radius:12px;background:#13261B;color:#F6FFF4;font-weight:800;text-decoration:none;text-align:center;transition:transform .15s ease}
+.pdf-btn:hover{transform:translateY(-2px)}
+.pdf-btn:focus-visible{outline:4px solid #FFFFFF;outline-offset:2px;box-shadow:0 0 0 7px #13261B}
 .msg{margin:0;min-height:1.5em;color:var(--muted);font-weight:700;font-size:.95rem}
 footer{color:var(--muted);font-size:.85rem;max-width:70ch}
 footer p{margin:0 0 6px}
@@ -166,6 +173,14 @@ dialog::backdrop{background:rgba(6,18,12,.65)}
     <div class="grid" id="grid"></div>
   </section>
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+  <section class="pdf" aria-label="Versión imprimible">
+    <div>
+      <p class="pdf-t">¿Prefieres colgarlo en la nevera?</p>
+      <p class="pdf-s">Llévate la versión imprimible en PDF y juega en casa, en el cole o en casa de los abuelos.</p>
+    </div>
+    <a class="pdf-btn" href="https://payhip.com/b/zivWL" target="_blank" rel="noopener noreferrer">Quiero el PDF imprimible</a>
+  </section>
 
   <footer>
     <p>Para adultos: los retos están pensados para hacerse en casa o en el jardín con un balón blando y sin objetos frágiles cerca. Acompañad siempre a los niños y las niñas en los retos de movimiento.</p>
