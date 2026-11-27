@@ -105,6 +105,10 @@ h1{margin:2px 0 4px;font-family:var(--font-display);font-weight:400;font-size:cl
 .door.shake{animation:shake .35s ease}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px var(--red)}50%{box-shadow:0 0 0 7px rgba(214,58,47,.35)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.topcta{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;background:var(--gold);color:#13261B;border:3px solid #13261B;border-radius:14px;padding:10px 14px;text-decoration:none;font-weight:800;transition:transform .15s ease}
+.topcta:hover{transform:translateY(-2px)}
+.topcta:focus-visible{outline:4px solid #FFFFFF;outline-offset:2px;box-shadow:0 0 0 7px #13261B}
+.topcta span:last-child{background:#13261B;color:#F6FFF4;border-radius:10px;padding:6px 12px;white-space:nowrap}
 .pdf{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;background:var(--gold);color:#13261B;border:3px solid #13261B;border-radius:16px;padding:16px}
 .pdf>div{flex:1 1 260px;min-width:0}
 .pdf-t{margin:0;font-family:var(--font-display);font-size:1.4rem;line-height:1.15;text-wrap:balance}
@@ -150,6 +154,10 @@ dialog::backdrop{background:rgba(6,18,12,.65)}
 </style>
 
 <div class="wrap">
+  <a class="topcta" href="https://payhip.com/b/zivWL" target="_blank" rel="noopener noreferrer">
+    <span>Ya disponible el libro en PDF para imprimir</span>
+    <span>Ir a la tienda →</span>
+  </a>
   <header>
     <div class="logo" id="logo" aria-hidden="true"></div>
     <div>
